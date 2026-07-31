@@ -1,0 +1,14 @@
+{
+  "name": "msai-backend",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "MSAI backend API — proxies/normalizes external market data providers so the browser never calls them directly (avoids CORS and hides any future API keys).",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "dotenv": "^16.4.5"
+  }
+}

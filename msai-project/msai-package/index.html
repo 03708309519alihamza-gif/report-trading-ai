@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Market Signal AI — AI-Powered Market Analysis &amp; Trading Signals</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ HEADER ============ -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo">MSAI</div>
+    <div class="brand-text">
+      <h1>Market <span class="accent">Signal</span> AI</h1>
+      <p>AI-Powered Market Analysis &amp; Trading Signals</p>
+    </div>
+  </div>
+
+  <div class="topbar-right">
+    <div class="live-indicator">
+      <span class="dot" id="statusDot"></span>
+      <div>
+        <div class="live-label" id="statusLabel">Demo Data</div>
+        <div class="live-time" id="clock">--:--:--</div>
+      </div>
+      <button class="retry-btn" id="statusRetryBtn" style="display:none;">⟳ Retry</button>
+    </div>
+    <div class="premium-pill">👑 Premium</div>
+  </div>
+</header>
+
+<p class="safety-banner">MSAI provides market information, analysis, and signals only. It does not execute trades or manage user funds. Users make their own independent decisions.</p>
+
+<!-- ============ NAV ============ -->
+<nav class="tabs">
+  <button class="tab active" data-tab="signals">⚡ AI Signals</button>
+  <button class="tab" data-tab="news">📅 News &amp; CPI Data</button>
+  <button class="tab" data-tab="analysis">📈 Market Analysis</button>
+  <button class="tab" data-tab="calendar">📆 Economic Calendar</button>
+  <button class="tab" data-tab="alerts">🔔 Alerts</button>
+  <button class="tab" data-tab="settings">⚙️ Settings</button>
+</nav>
+
+<!-- ============ MAIN GRID ============ -->
+<main class="dashboard">
+
+  <!-- LEFT: Market list -->
+  <section class="panel markets-panel">
+    <div class="panel-head">
+      <h2>📊 Market Signals</h2>
+      <span class="count-pill" id="assetCount">-- Assets</span>
+    </div>
+    <input type="text" id="searchInput" class="search-input" placeholder="Search coins or pairs...">
+    <div class="table-head">
+      <span>Coin / Pair</span>
+      <span>Price</span>
+      <span>AI Signal</span>
+      <span>Conf.</span>
+    </div>
+    <div class="market-list" id="marketList"><!-- rows injected by app.js --></div>
+    <button class="view-all-btn" id="viewAllBtn">View All Assets (<span id="viewAllCount">0</span>) →</button>
+  </section>
+
+  <!-- CENTER: Economic calendar & news -->
+  <section class="panel calendar-panel" id="calendarPanel">
+    <div class="panel-head">
+      <h2>📆 Economic Calendar &amp; News</h2>
+      <span class="count-pill" id="calendarStatus1">—</span>
+    </div>
+    <div class="filter-row">
+      <button class="filter-chip active" data-impact="all">All Events</button>
+      <button class="filter-chip impact-high" data-impact="3">High Impact</button>
+      <button class="filter-chip impact-med" data-impact="2">Medium Impact</button>
+      <button class="filter-chip impact-low" data-impact="1">Low Impact</button>
+    </div>
+    <div class="calendar-table-head">
+      <span>Time</span><span>Cur.</span><span>Event</span><span>Impact</span><span>Actual</span><span>Forecast</span><span>Prev.</span>
+    </div>
+    <div class="calendar-list" id="calendarList"><!-- rows injected by app.js --></div>
+    <button class="view-full-btn">View Full Calendar →</button>
+  </section>
+
+  <!-- RIGHT: AI signal + strength meter -->
+  <aside class="right-col" id="rightCol">
+    <section class="panel signal-panel">
+      <div class="panel-head">
+        <h2>🎯 AI Market Signal</h2>
+        <span class="updated-pill">🔄 Updated: <span id="updatedTime">--:--</span></span>
+      </div>
+
+      <div class="asset-row">
+        <div class="asset-avatar" id="signalIcon">₿</div>
+        <div>
+          <div class="asset-name" id="signalPair">BITCOIN / USDT</div>
+          <div class="asset-sub" id="signalName">Bitcoin</div>
+        </div>
+        <span class="star">☆</span>
+      </div>
+
+      <div class="signal-call-row">
+        <div class="signal-call" id="signalCall">BUY</div>
+        <div class="signal-arrow" id="signalArrow">📈</div>
+      </div>
+
+      <div class="confidence-box" id="confidenceBox">
+        <div class="confidence-value" id="confidenceValue">--% UP</div>
+        <div class="confidence-label" id="confidenceLabel">AI Confidence</div>
+      </div>
+      <div class="estimate-note" id="signalEstimateNote" style="display:none;">Derived from available market data — the live data source does not provide buy/sell pressure or confidence directly.</div>
+
+      <div class="stat-row">
+        <div class="stat-cell">
+          <div class="stat-label">Current Price</div>
+          <div class="stat-value" id="statPrice">$0.00</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label">24H Change</div>
+          <div class="stat-value" id="statChange">0.00%</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label">Trend</div>
+          <div class="stat-value" id="statTrend">—</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel strength-panel">
+      <div class="panel-head">
+        <h2>🛡️ Market Strength Meter <span class="info-dot" title="AI-estimated buy/sell pressure, not a guarantee of future price movement">ⓘ</span></h2>
+      </div>
+
+      <div class="pressure-row">
+        <span class="pressure-label buy" id="buyPressureLabel">Buy Pressure</span>
+        <span class="pressure-pct buy" id="buyPct">0%</span>
+      </div>
+      <div class="pressure-bar"><div class="pressure-fill buy" id="buyFill"></div></div>
+
+      <div class="pressure-row">
+        <span class="pressure-label sell" id="sellPressureLabel">Sell Pressure</span>
+        <span class="pressure-pct sell" id="sellPct">0%</span>
+      </div>
+      <div class="pressure-bar"><div class="pressure-fill sell" id="sellFill"></div></div>
+
+      <div class="strength-grid">
+        <div class="strength-cell">
+          <div class="strength-label">Buyers Strength</div>
+          <div class="strength-value buy" id="buyersStrength">0%</div>
+          <div class="strength-tag" id="buyersTag">—</div>
+        </div>
+        <div class="strength-cell">
+          <div class="strength-label">Market Momentum</div>
+          <div class="strength-value" id="momentumValue">—</div>
+          <div class="strength-tag">📈</div>
+        </div>
+        <div class="strength-cell">
+          <div class="strength-label">Sellers Strength</div>
+          <div class="strength-value sell" id="sellersStrength">0%</div>
+          <div class="strength-tag" id="sellersTag">—</div>
+        </div>
+      </div>
+
+      <div class="sentiment-row">
+        <span>Overall Market Sentiment</span>
+        <span class="sentiment-value" id="sentimentValue">—</span>
+      </div>
+    </section>
+  </aside>
+
+  <!-- MARKET ANALYSIS VIEW (shown instead of calendar + right-col when that tab is active) -->
+  <section class="panel analysis-view" id="analysisView" style="display:none;">
+    <div class="panel-head">
+      <h2>📈 Market Analysis</h2>
+      <span class="updated-pill">Per-asset breakdown — click any asset on the left</span>
+    </div>
+
+    <div class="analysis-header">
+      <div class="asset-avatar" id="anIcon">₿</div>
+      <div>
+        <div class="asset-name" id="anPair">BTC/USDT</div>
+        <div class="asset-sub" id="anName">Bitcoin</div>
+      </div>
+      <div class="analysis-price-block">
+        <div class="an-price" id="anPrice">$0.00</div>
+        <div class="an-change" id="anChange">0.00%</div>
+      </div>
+    </div>
+
+    <div class="direction-banner" id="directionBanner">
+      <div class="direction-label" id="directionLabel">—</div>
+      <div class="direction-sub" id="directionSub">Analyzing pressure balance…</div>
+    </div>
+
+    <div class="metric-grid">
+      <div class="metric-card">
+        <div class="metric-label" id="mBuyStrengthLabel">Buy Signal Strength</div>
+        <div class="metric-value buy" id="mBuyStrength">0%</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label" id="mSellStrengthLabel">Sell Signal Strength</div>
+        <div class="metric-value sell" id="mSellStrength">0%</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Overall Market Strength</div>
+        <div class="metric-value" id="mOverall">—</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Momentum</div>
+        <div class="metric-value" id="mMomentum">—</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Volatility (est.)</div>
+        <div class="metric-value" id="mVolatility">—</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Market Sentiment</div>
+        <div class="metric-value" id="mSentiment">—</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label" id="mConfidenceLabel">AI Confidence Score</div>
+        <div class="metric-value" id="mConfidence">0%</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">24H Movement</div>
+        <div class="metric-value" id="mMovement">0.00%</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Data Source</div>
+        <div class="metric-value dot-demo" id="mDataSource">—</div>
+      </div>
+    </div>
+
+    <div class="reasoning-box">
+      <div class="reasoning-title">Why this signal</div>
+      <ul class="reasoning-list" id="reasoningList"></ul>
+    </div>
+  </section>
+  <!-- NEWS & CPI DATA VIEW -->
+  <section class="news-view" id="newsView" style="display:none;">
+    <div class="panel news-context-panel">
+      <div class="panel-head">
+        <h2>📰 News &amp; CPI Data</h2>
+        <span class="updated-pill">Showing context for: <strong id="newsContextAsset">Bitcoin</strong></span>
+      </div>
+    </div>
+
+    <div class="news-grid">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>📆 Economic Calendar</h2>
+          <span class="count-pill" id="calendarStatus2">—</span>
+        </div>
+        <div class="filter-row">
+          <button class="filter-chip active" data-news-impact="all">All Events</button>
+          <button class="filter-chip impact-high" data-news-impact="3">High Impact</button>
+          <button class="filter-chip impact-med" data-news-impact="2">Medium Impact</button>
+          <button class="filter-chip impact-low" data-news-impact="1">Low Impact</button>
+        </div>
+        <div class="calendar-table-head">
+          <span>Time</span><span>Cur.</span><span>Event</span><span>Impact</span><span>Actual</span><span>Forecast</span><span>Prev.</span>
+        </div>
+        <div class="calendar-list" id="newsCalendarList"><!-- rows injected by app.js --></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>🗞️ Market News</h2>
+          <span class="count-pill" id="newsCount">0 items</span>
+        </div>
+        <div class="news-list" id="newsList"><!-- cards injected by app.js --></div>
+      </section>
+    </div>
+  </section>
+
+</main>
+
+<!-- Shared detail modal for news items and calendar events -->
+<div class="modal-overlay" id="modalOverlay" style="display:none;">
+  <div class="modal-box">
+    <button class="modal-close" id="modalClose">✕</button>
+    <div id="modalBody"><!-- injected by app.js --></div>
+  </div>
+</div>
+
+<p class="disclaimer">AI Confidence is a probability estimate generated from market data, not a guarantee of future performance. Market Signal AI does not execute trades — all trading decisions are made by you, on your own exchange or brokerage.</p>
+
+<script src="config.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

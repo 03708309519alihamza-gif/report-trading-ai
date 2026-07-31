@@ -1,0 +1,13 @@
+[build]
+  publish = "."
+  command = "echo 'no build step needed — static files served as-is'"
+
+# index.html uses <script type="module"> and relative fetch() calls,
+# so no bundler/build step is required. This config just tells
+# Netlify to publish the repo root as static files.
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"

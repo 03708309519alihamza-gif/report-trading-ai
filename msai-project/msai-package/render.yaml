@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: msai-backend
+    runtime: node
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: FINNHUB_API_KEY
+        sync: false   # set manually in Render's dashboard — never commit real keys
+      - key: FRED_API_KEY
+        sync: false
+      - key: COINGECKO_API_KEY
+        sync: false
+      - key: ALLOWED_ORIGIN
+        sync: false   # set to your exact Netlify URL, e.g. https://your-app.netlify.app
